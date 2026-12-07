@@ -1,5 +1,5 @@
 <?php
-require (__DIR__ . '../Modeles/Joueurs/JoueurDAO.php');
+require (__DIR__ . '/../Modeles/Joueurs/JoueurDAO.php');
 
 class Joueurs {
     public static function index() {

@@ -1,5 +1,5 @@
 <?php
-require (__DIR__ . '../Util.php');
+require (__DIR__ . '/../Util.php');
 require (__DIR__ . '../Joueur.php');
 
 class JoueurDAO {
