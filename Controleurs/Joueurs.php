@@ -27,10 +27,10 @@ class Joueurs {
                     echo '<td>' . $joueur->getNom() . '</td>';
                     echo '<td>' . $joueur->getPrenom() . '</td>';
                     echo '<td>' . $joueur->getNumMaillot() . '</td>';
-                    echo '<td>' . $joueur->getNaissance() . '<td>';
-                    echo '<td>' . $joueur->getTaille() . '<td>';
-                    echo '<td>' . $joueur->getPoids() . '<td>';
-                    echo '<td>' . $joueur->getProfil() . '<td>';
+                    echo '<td>' . $joueur->getNaissance() . '</td>';
+                    echo '<td>' . $joueur->getTaille() . '</td>';
+                    echo '<td>' . $joueur->getPoids() . '</td>';
+                    echo '<td>' . $joueur->getProfil() . '</td>';
                     echo '</tr>';
                 }
                 ?>
