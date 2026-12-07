@@ -1,6 +1,6 @@
 <?php
 
-require(__DIR__ . '/../Modeles/Rencontres/RencontreDAO.php');
+require(__DIR__ . '/../Modeles/Rencontre/RencontreDAO.php');
 
 class Rencontres
 {
