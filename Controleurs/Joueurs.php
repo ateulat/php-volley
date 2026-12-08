@@ -19,6 +19,7 @@ class Joueurs
                     <th>Taille</th>
                     <th>Poids</th>
                     <th>Statut</th>
+                    <th>Options</th>
                 </tr>
             </thead>
             <tbody>
@@ -35,7 +36,8 @@ class Joueurs
                     echo '<td>' . $joueur->getTaille() . '</td>';
                     echo '<td>' . $joueur->getPoids() . '</td>';
                     echo '<td>' . $joueur->getProfil() . '</td>';
-                    echo '<td><a href="modifier.php?id=' . $joueur->getLicence() . '">Modifier</a></td>';
+                    echo '<td><a href="modifier.php?id=' . $joueur->getLicence() . '">Modifier</a> | 
+                    <a href="supprimer.php?id=' . $joueur->getLicence() . '">Supprimer</a></td>';
                     echo '</tr>';
                 }
                 ?>
@@ -55,7 +57,7 @@ class Joueurs
             $naissance = $_POST['naissance'];
             $taille = !empty($_POST['taille']) ? (int) $_POST['taille'] : null;
             $poids = !empty($_POST['poids']) ? (int) $_POST['poids'] : null;
-            $profil = isset($_POST['profil']) ? strtoupper($_POST['profil']) : null;  
+            $profil = isset($_POST['profil']) ? strtoupper($_POST['profil']) : null;
 
             if (
                 empty($licence) || empty($nom) || empty($prenom) || empty($numeroMaillot) ||
@@ -64,69 +66,86 @@ class Joueurs
                 echo 'Veuillez remplir tous les champs nécessaires !';
                 exit;
             }
-                JoueurDAO::insert(
-                    $licence,
-                    $nom,
-                    $prenom,
-                    $numeroMaillot,
-                    $naissance,
-                    $taille,
-                    $poids,
-                    $profil
-                );
-                echo 'Ajout confirmé<br>';
-                ?> <a href="index.php">Index</a> <?php
+            JoueurDAO::insert(
+                $licence,
+                $nom,
+                $prenom,
+                $numeroMaillot,
+                $naissance,
+                $taille,
+                $poids,
+                $profil
+            );
+            echo 'Ajout confirmé<br>';
+            ?> <a href="index.php">Index</a> <?php
         } else {
             Joueurs::afficherForm('Ajouter le joueur');
         }
     }
 
-    public static function afficherForm(string $objectif) { ?>
-           <form action="ajouter.php" method="post">
-        <div>
-            <label for="licence">Numéro de licence</label>
-            <input type="text" name="licence" id="licence">
-        </div><br>
-        <div>
-            <label for="nom">Nom</label>
-            <input type="text" name="nom" id="nom">
-        </div><br>
-        <div>
-            <label for="prenom">Prénom</label>
-            <input type="text" name="prenom" id="prenom">
-        </div><br>
-        <div>
-            <label for="numeroMaillot">Numéro de maillot</label>
-            <input type="text" name="numeroMaillot" id="numeroMaillot">
-        </div><br>
-        <div>
-            <label for="naissance">Date de naissance</label>
-            <input type="date" name="naissance" id="naissance">
-        </div><br>
-        <div>
-            <label for="taille">Taille <i>(optionel)</i></label>
-            <input type="number" name="taille" id="taille">
-        </div><br>
-        <div>
-            <label for="poids">Poids <i>(optionel)</i></label>
-            <input type="number" name="poids" id="poids">
-        </div><br>
-        <div>
-            <label for="actif">Actif</label>
-            <input type="radio" name="profil" id="actif" value="ACTIF">
-            <label for="blesse">Blessé</label>
-            <input type="radio" name="profil" id="blesse" value="BLESSE">
-            <label for="suspendu">Suspendu</label>
-            <input type="radio" name="profil" id="suspendu" value="SUSPENDU">
-            <label for="absent">Absent</label>
-            <input type="radio" name="profil" id="absent" value="ABSENT">
-        </div><br>
-        <div>
-            <input type="reset" value="Réinitialiser"><br>
-            <input type="submit" value="<?php echo $objectif?>">
-        </div>
-    </form>
-    <?php
+    public static function modifier() {
+    }
+
+    public static function afficherForm(
+        string $objectif,
+        ?string $licence = null,
+        ?string $nom = null,
+        ?string $prenom = null,
+        ?int $numeroMaillot = null,
+        ?string $naissance = null,
+        ?int $taille = null,
+        ?int $poids = null,
+        ?string $profil = 'ACTIF'
+    ) { ?>
+        <form action="ajouter.php" method="post">
+            <div>
+                <label for="licence">Numéro de licence</label>
+                <input type="text" name="licence" id="licence" value="<?php echo $licence?>"
+                <?php echo isset($licence) ? 'disabled' : ''?>>
+            </div><br>
+            <div>
+                <label for="nom">Nom</label>
+                <input type="text" name="nom" id="nom" value="<?php echo $nom ?>">
+            </div><br>
+            <div>
+                <label for="prenom">Prénom</label>
+                <input type="text" name="prenom" id="prenom" value="<?php echo $prenom ?>">
+            </div><br>
+            <div>
+                <label for="numeroMaillot">Numéro de maillot</label>
+                <input type="text" name="numeroMaillot" id="numeroMaillot" value="<?php echo $numeroMaillot ?>">
+            </div><br>
+            <div>
+                <label for="naissance">Date de naissance</label>
+                <input type="date" name="naissance" id="naissance" value="<?php echo $naissance ?>">
+            </div><br>
+            <div>
+                <label for="taille">Taille <i>(optionel)</i></label>
+                <input type="number" name="taille" id="taille" value="<?php echo $taille ?>">
+            </div><br>
+            <div>
+                <label for="poids">Poids <i>(optionel)</i></label>
+                <input type="number" name="poids" id="poids" value="<?php echo $poids ?>">
+            </div><br>
+            <div>
+                <label for="actif">Actif</label>
+                <input type="radio" name="profil" id="actif" value="ACTIF" <?php echo $profil === 'ACTIF' ? 'checked' : '' ?>>
+
+                <label for="blesse">Blessé</label>
+                <input type="radio" name="profil" id="blesse" value="BLESSE" <?php echo $profil === 'BLESSE' ? 'checked' : '' ?>>
+
+                <label for="suspendu">Suspendu</label>
+                <input type="radio" name="profil" id="suspendu" value="SUSPENDU" <?php echo $profil === 'SUSPENDU' ? 'checked' : '' ?>>
+
+                <label for="absent">Absent</label>
+                <input type="radio" name="profil" id="absent" value="ABSENT" <?php echo $profil === 'ABSENT' ? 'checked' : '' ?>>
+            </div><br>
+            <div>
+                <input type="reset" value="Réinitialiser"><br>
+                <input type="submit" value="<?php echo $objectif ?>">
+            </div>
+        </form>
+        <?php
 
     }
 }

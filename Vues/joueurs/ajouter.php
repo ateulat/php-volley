@@ -1,3 +1,10 @@
+<?php
+use Controleurs\Joueurs;
+require_once(__DIR__ . '/../../autoloader.php');
+
+Joueurs::ajout();
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -12,9 +19,3 @@
 </body>
 
 </html>
-<?php
-use Controleurs\Joueurs;
-
-Joueurs::ajout();
-
-?>
