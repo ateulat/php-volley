@@ -19,8 +19,8 @@ class JoueurDAO {
         $stmt->bindValue(':prenom', $prenom);
         $stmt->bindValue(':num', $numeroMaillot);
         $stmt->bindValue(':naissance', $naissance);
-        $stmt->bindValue(':taille', $taille === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
-        $stmt->bindValue(':poids', $poids === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(':taille', $taille, $taille === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $stmt->bindValue(':poids', $poids, $poids === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $stmt->bindValue(':profil', $profil);
 
         $stmt->execute();
