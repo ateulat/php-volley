@@ -9,16 +9,9 @@ use PDO;
 
 class RencontreDAO
 {
-    private PDO $pdo;
-
-    public function __construct()
+    public static function insert(string $jour, ?string $heure, string $adversaire, string $lieu): int
     {
-        $this->pdo = Util::getPdo();
-    }
-
-    public function insert(string $jour, ?string $heure, string $adversaire, string $lieu): int
-    {
-        $stmt = $this->pdo->prepare('CALL AJOUTER_RENCONTRE(:jour, :heure, :adversaire, :lieu)');
+        $stmt = Util::getPdo()->prepare('CALL AJOUTER_RENCONTRE(:jour, :heure, :adversaire, :lieu)');
 
         $stmt->bindValue(':jour', $jour);
         $stmt->bindValue(':heure', $heure, $heure === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
@@ -32,9 +25,9 @@ class RencontreDAO
         return $id;
     }
 
-    public function update(int $idRencontre, string $jour, ?string $heure, string $adversaire, string $lieu): void
+    public static function update(int $idRencontre, string $jour, ?string $heure, string $adversaire, string $lieu): void
     {
-        $stmt = $this->pdo->prepare('CALL MODIFIER_RENCONTRE(:idRencontre, :jour, :heure, :adversaire, :lieu)');
+        $stmt = Util::getPdo()->prepare('CALL MODIFIER_RENCONTRE(:idRencontre, :jour, :heure, :adversaire, :lieu)');
 
         $stmt->bindValue(':idRencontre', $idRencontre);
         $stmt->bindValue(':jour', $jour);
@@ -45,18 +38,18 @@ class RencontreDAO
         $stmt->execute();
     }
 
-    public function delete(int $idRencontre): void
+    public static function delete(int $idRencontre): void
     {
-        $stmt = $this->pdo->prepare('CALL SUPPRIMER_RENCONTRE(:idRencontre)');
+        $stmt = Util::getPdo()->prepare('CALL SUPPRIMER_RENCONTRE(:idRencontre)');
 
         $stmt->bindValue(':idRencontre', $idRencontre);
 
         $stmt->execute();
     }
 
-    public function selectAll(): array
+    public static function selectAll(): array
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM vRencontre');
+        $stmt = Util::getPdo()->prepare('SELECT * FROM vRencontre');
 
         $stmt->execute();
 
@@ -68,7 +61,38 @@ class RencontreDAO
         return $tab;
     }
 
-    public function selectOne(int $idRencontre) {}
+    public static function selectOne(int $idRencontre): ?Rencontre
+    {
+        $stmt = Util::getPdo()->prepare('SELECT * FROM vRencontre WHERE idRencontre = :idRencontre');
 
-    public function selectMany(string $where) {}
+        $stmt->bindValue(':idRencontre', $idRencontre);
+
+        $stmt->execute();
+
+        $row = $stmt->fetch();
+
+        return new Rencontre($row['idRencontre'], $row['jour'], $row['heure'], $row['adversaire'], $row['lieu']);
+    }
+
+    public static function selectMany(array $filtres): array
+    {
+        /* Cette ligne transforme $filtres
+        (qui ressemble à : ['idRencontre' => 1, 'lieu' => 'DOMICILE'] par exemple)
+        en la string : "idRencontre = 1 AND lieu = 'DOMICILE'" 
+        pour pouvoir utiliser une map comme clause WHERE */
+        $where = implode(' AND ', array_map(fn($clé, $valeur) => $clé . ' = ' . (is_numeric($valeur) ? $valeur : "'$valeur'"), array_keys($filtres), $filtres));
+
+        $stmt = Util::getPdo()->prepare('SELECT * FROM vRencontre WHERE :clause');
+
+        $stmt->bindValue(':clause', $where);
+
+        $stmt->execute();
+
+        $tab = [];
+        while ($row = $stmt->fetch()) {
+            array_push($tab, new Rencontre($row['idRencontre'], $row['jour'], $row['heure'], $row['adversaire'], $row['lieu']));
+        }
+
+        return $tab;
+    }
 }
