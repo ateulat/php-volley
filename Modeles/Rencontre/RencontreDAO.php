@@ -1,7 +1,11 @@
 <?php
 
-require(__DIR__ . '/../Util.php');
-require(__DIR__ . '/Rencontre.php');
+namespace Modeles\Rencontre;
+
+use Modeles\Rencontre\Rencontre;
+use Modeles\Util;
+
+use PDO;
 
 class RencontreDAO
 {

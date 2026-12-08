@@ -1,5 +1,7 @@
 <?php
 
+namespace Modeles\Rencontre;
+
 class Rencontre
 {
     private ?int $idRencontre;

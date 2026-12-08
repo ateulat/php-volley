@@ -1,6 +1,8 @@
 <?php
 
-require(__DIR__ . '/../Modeles/Rencontre/RencontreDAO.php');
+namespace Controleurs;
+
+use Modeles\Rencontre\RencontreDAO;
 
 class Rencontres
 {
