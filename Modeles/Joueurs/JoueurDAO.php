@@ -1,17 +1,15 @@
 <?php
-require (__DIR__ . '/../Util.php');
-require (__DIR__ . '../Joueur.php');
+namespace Modeles\Joueurs;
+
+use Modeles\Util;
+use Modeles\Joueurs\Joueur;
+use PDO;
 
 class JoueurDAO {
-    private PDO $pdo;
 
-    public function __construct() {
-        $this->pdo = Util::getPdo();
-    }
-
-    public function insert(int $licence, string $nom, string $prenom, int $numeroMaillot, 
+    public static function insert(int $licence, string $nom, string $prenom, int $numeroMaillot, 
     string $naissance, ?int $taille, ?int $poids, string $profil) {
-        $stmt = $this->pdo->prepare('CALL AJOUTER_JOUEUR(:licence, :nom, :prenom, :num,
+        $stmt = Util::getPdo()->prepare('CALL AJOUTER_JOUEUR(:licence, :nom, :prenom, :num,
         :naissance, :taille, :poids, :profil)');
 
         $stmt->bindValue(':licence', $licence);
@@ -26,9 +24,9 @@ class JoueurDAO {
         $stmt->execute();
     }
 
-    public function update(int $licence, string $nom, string $prenom, int $numeroMaillot, 
+    public static function update(int $licence, string $nom, string $prenom, int $numeroMaillot, 
     string $naissance, ?int $taille, ?int $poids, string $profil) {
-        $stmt = $this->pdo->prepare('CALL MODIFIER_JOUEUR(:licence, :nom, :prenom, :num,
+        $stmt = Util::getPDO()->prepare('CALL MODIFIER_JOUEUR(:licence, :nom, :prenom, :num,
         :naissance, :taille, :poids, :profil');
 
         $stmt->bindValue(':licence', $licence);
@@ -43,16 +41,16 @@ class JoueurDAO {
         $stmt->execute();
     }
 
-    public function delete(int $licence) {
-        $stmt = $this->pdo->prepare('CALL SUPPRIMER_JOUEUR(:licence)');
+    public static function delete(int $licence) {
+        $stmt = Util::getPDO()->prepare('CALL SUPPRIMER_JOUEUR(:licence)');
 
         $stmt->bindValue(':licence', $licence);
 
         $stmt->execute();
     }
 
-    public function selectAll() {
-        $stmt = $this->pdo->prepare('SELECT * FROM vJoueur');
+    public static function selectAll() {
+        $stmt = Util::getPDO()->prepare('SELECT * FROM vJoueur');
 
         $stmt->execute();
 
@@ -65,8 +63,8 @@ class JoueurDAO {
         return $tab;
     }
 
-    public function selectOne(int $licence) {
-        $stmt = $this->pdo->prepare('SELECT * FROM vJoueur WHERE licence = :licence');
+    public static function selectOne(int $licence) {
+        $stmt = Util::getPDO()->prepare('SELECT * FROM vJoueur WHERE licence = :licence');
 
         $stmt->bindValue(':licence', $licence);
 
@@ -75,6 +73,6 @@ class JoueurDAO {
         return $stmt->fetch();
     }
 
-    public function selectMany(string $where) {}
+    public static function selectMany(string $where) {}
 }
 ?>

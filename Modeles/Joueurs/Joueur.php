@@ -1,5 +1,5 @@
 <?php
-
+namespace Modeles\Joueurs;
 class Joueur {
     private int $licence;
     private string $nom;

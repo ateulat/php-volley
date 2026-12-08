@@ -7,7 +7,7 @@
 </head>
 </html>
 <?php
-require('../../Controleurs/Joueurs.php');
+use Controleurs\Joueurs;
 
 Joueurs::index();
 echo '<br>';

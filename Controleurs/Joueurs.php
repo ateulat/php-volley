@@ -1,5 +1,7 @@
 <?php
-require(__DIR__ . '/../Modeles/Joueurs/JoueurDAO.php');
+namespace Controleurs;
+
+use Modeles\Joueurs\JoueurDAO;
 
 class Joueurs
 {
@@ -21,7 +23,7 @@ class Joueurs
             </thead>
             <tbody>
                 <?php
-                $joueurs = new JoueurDAO()->selectAll();
+                $joueurs = JoueurDAO::selectAll();
 
                 foreach ($joueurs as $index => $joueur) {
                     echo '<tr>';
@@ -44,7 +46,6 @@ class Joueurs
 
     public static function ajout()
     {
-        $vJoueurs = new JoueurDAO();
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $licence = $_POST['licence'];
@@ -63,7 +64,7 @@ class Joueurs
                 echo 'Veuillez remplir tous les champs nécessaires !';
                 exit;
             }
-                $vJoueurs->insert(
+                JoueurDAO::insert(
                     $licence,
                     $nom,
                     $prenom,
