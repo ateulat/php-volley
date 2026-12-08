@@ -76,10 +76,9 @@ class Joueurs
                 $poids,
                 $profil
             );
-            echo 'Ajout confirmé<br>';
-            ?> <a href="index.php">Index</a> <?php
+            header('Location: index.php');
         } else {
-            Joueurs::afficherForm('Ajouter le joueur');
+            Joueurs::afficherForm('ajouter.php', 'Ajouter le joueur');
         }
     }
 
@@ -93,12 +92,7 @@ class Joueurs
             if (isset($_POST['confirmer'])) {
 
                 JoueurDAO::delete($licence);
-                echo 'Le joueur a bien été supprimé.<br><br>';
-                ?>
-                <form action="index.php">
-                    <input type="submit" value="Revenir à l'index">
-                </form>
-                <?php
+                header('Location: index.php');
             }
 
             if (isset($_POST['annuler'])) {
@@ -109,7 +103,7 @@ class Joueurs
             echo 'Voulez-vous vraiment supprimer le joueur ' . $joueur->getPrenom() . ' ' .
                 $joueur->getNom() . ' (' . $licence . ') ?';
             ?>
-            <form action="supprimer.php?id=<?php echo $licence?>" method="post">
+            <form action="supprimer.php?id=<?php echo $licence ?>" method="post">
                 <input type="submit" name="confirmer" value="Oui, confirmer la suppression">
                 <input type="submit" name="annuler" value="Non, revenir à l'index">
             </form>
@@ -119,9 +113,47 @@ class Joueurs
 
     public static function modification()
     {
+        $licence = $_GET['id'];
+        $ancienNom = JoueurDAO::selectOne($licence);
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            $nom = strtoupper($_POST['nom']);
+            $prenom = $_POST['prenom'];
+            $numeroMaillot = (int) $_POST['numeroMaillot'];
+            $naissance = $_POST['naissance'];
+            $taille = !empty($_POST['taille']) ? (int) $_POST['taille'] : null;
+            $poids = !empty($_POST['poids']) ? (int) $_POST['poids'] : null;
+            $profil = isset($_POST['profil']) ? strtoupper($_POST['profil']) : null;
+
+            if (
+                empty($licence) || empty($nom) || empty($prenom) || empty($numeroMaillot) ||
+                empty($naissance) || !isset($profil)
+            ) {
+                echo 'Veuillez remplir tous les champs nécessaires !';
+                exit;
+            }
+            JoueurDAO::update(
+                $licence,
+                $nom,
+                $prenom,
+                $numeroMaillot,
+                $naissance,
+                $taille,
+                $poids,
+                $profil
+            );
+            header('Location: index.php');
+        } else {
+            Joueurs::afficherForm('modifier.php?id=' . $licence, 'Modifier', $ancienNom->getLicence(), $ancienNom->getNom(),
+            $ancienNom->getPrenom(), $ancienNom->getNumMaillot(), $ancienNom->getNaissance(),
+            $ancienNom->getTaille(), $ancienNom->getPoids(), $ancienNom->getProfil());
+        }
+
     }
 
     public static function afficherForm(
+        string $redirection,
         string $objectif,
         ?string $licence = null,
         ?string $nom = null,
@@ -132,7 +164,7 @@ class Joueurs
         ?int $poids = null,
         ?string $profil = 'ACTIF'
     ) { ?>
-        <form action="ajouter.php" method="post">
+        <form action="<?php echo $redirection?>" method="post">
             <div>
                 <label for="licence">Numéro de licence</label>
                 <input type="text" name="licence" id="licence" value="<?php echo $licence ?>" <?php echo isset($licence) ? 'disabled' : '' ?>>

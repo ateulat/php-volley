@@ -27,15 +27,15 @@ class JoueurDAO {
     public static function update(string $licence, string $nom, string $prenom, int $numeroMaillot, 
     string $naissance, ?int $taille, ?int $poids, string $profil) {
         $stmt = Util::getPDO()->prepare('CALL MODIFIER_JOUEUR(:licence, :nom, :prenom, :num,
-        :naissance, :taille, :poids, :profil');
+        :naissance, :taille, :poids, :profil)');
 
         $stmt->bindValue(':licence', $licence);
         $stmt->bindValue(':nom', $nom);
         $stmt->bindValue(':prenom', $prenom);
         $stmt->bindValue(':num', $numeroMaillot);
         $stmt->bindValue(':naissance', $naissance);
-        $stmt->bindValue(':taille', $taille === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
-        $stmt->bindValue(':poids', $poids === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(':taille', $taille, $taille === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(':poids', $poids, $poids === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
         $stmt->bindValue(':profil', $profil);
 
         $stmt->execute();

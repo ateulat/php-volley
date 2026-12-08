@@ -4,7 +4,7 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 
 use Controleurs\Joueurs;
-require_once(__DIR__ . '/../../autoloader.php');
+require_once('../../autoloader.php');
 
 Joueurs::index();
 echo '<br>';
