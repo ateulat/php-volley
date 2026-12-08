@@ -83,7 +83,42 @@ class Joueurs
         }
     }
 
-    public static function modifier() {
+    public static function suppression()
+    {
+        $licence = (string) $_GET['id'];
+        $joueur = JoueurDAO::selectOne($licence);
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            if (isset($_POST['confirmer'])) {
+
+                JoueurDAO::delete($licence);
+                echo 'Le joueur a bien été supprimé.<br><br>';
+                ?>
+                <form action="index.php">
+                    <input type="submit" value="Revenir à l'index">
+                </form>
+                <?php
+            }
+
+            if (isset($_POST['annuler'])) {
+                header('Location: index.php');
+            }
+        } else {
+
+            echo 'Voulez-vous vraiment supprimer le joueur ' . $joueur->getPrenom() . ' ' .
+                $joueur->getNom() . ' (' . $licence . ') ?';
+            ?>
+            <form action="supprimer.php?id=<?php echo $licence?>" method="post">
+                <input type="submit" name="confirmer" value="Oui, confirmer la suppression">
+                <input type="submit" name="annuler" value="Non, revenir à l'index">
+            </form>
+            <?php
+        }
+    }
+
+    public static function modification()
+    {
     }
 
     public static function afficherForm(
@@ -100,8 +135,7 @@ class Joueurs
         <form action="ajouter.php" method="post">
             <div>
                 <label for="licence">Numéro de licence</label>
-                <input type="text" name="licence" id="licence" value="<?php echo $licence?>"
-                <?php echo isset($licence) ? 'disabled' : ''?>>
+                <input type="text" name="licence" id="licence" value="<?php echo $licence ?>" <?php echo isset($licence) ? 'disabled' : '' ?>>
             </div><br>
             <div>
                 <label for="nom">Nom</label>

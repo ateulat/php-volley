@@ -7,7 +7,7 @@ use PDO;
 
 class JoueurDAO {
 
-    public static function insert(int $licence, string $nom, string $prenom, int $numeroMaillot, 
+    public static function insert(string $licence, string $nom, string $prenom, int $numeroMaillot, 
     string $naissance, ?int $taille, ?int $poids, string $profil) {
         $stmt = Util::getPdo()->prepare('CALL AJOUTER_JOUEUR(:licence, :nom, :prenom, :num,
         :naissance, :taille, :poids, :profil)');
@@ -24,7 +24,7 @@ class JoueurDAO {
         $stmt->execute();
     }
 
-    public static function update(int $licence, string $nom, string $prenom, int $numeroMaillot, 
+    public static function update(string $licence, string $nom, string $prenom, int $numeroMaillot, 
     string $naissance, ?int $taille, ?int $poids, string $profil) {
         $stmt = Util::getPDO()->prepare('CALL MODIFIER_JOUEUR(:licence, :nom, :prenom, :num,
         :naissance, :taille, :poids, :profil');
@@ -41,7 +41,7 @@ class JoueurDAO {
         $stmt->execute();
     }
 
-    public static function delete(int $licence) {
+    public static function delete(string $licence) {
         $stmt = Util::getPDO()->prepare('CALL SUPPRIMER_JOUEUR(:licence)');
 
         $stmt->bindValue(':licence', $licence);
@@ -63,14 +63,17 @@ class JoueurDAO {
         return $tab;
     }
 
-    public static function selectOne(int $licence) {
+    public static function selectOne(string $licence) {
         $stmt = Util::getPDO()->prepare('SELECT * FROM vJoueur WHERE licence = :licence');
 
         $stmt->bindValue(':licence', $licence);
 
         $stmt->execute();
 
-        return $stmt->fetch();
+        $row = $stmt->fetch();
+
+        return new Joueur($row['licence'], $row['nom'], $row['prenom'], $row['numeroMaillot'], $row['naissance'], 
+        $row['taille'], $row['poids'], $row['profil']);
     }
 
     public static function selectMany(string $where) {}

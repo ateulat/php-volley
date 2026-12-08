@@ -1,7 +1,7 @@
 <?php
 namespace Modeles\Joueurs;
 class Joueur {
-    private int $licence;
+    private string $licence;
     private string $nom;
     private string $prenom;
     private int $numeroMaillot;
@@ -10,7 +10,7 @@ class Joueur {
     private ?int $poids;
     private string $profil;
 
-    public function __construct(int $licence, string $nom, string $prenom, int $numeroMaillot, 
+    public function __construct(string $licence, string $nom, string $prenom, int $numeroMaillot, 
     string $naissance, ?int $taille, ?int $poids, string $profil) {
 
         $this->licence = $licence;
