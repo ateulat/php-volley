@@ -69,6 +69,10 @@ class RencontreDAO
 
         $stmt->execute();
 
+        if ($stmt->rowCount() == 0) {
+            return null;
+        }
+
         $row = $stmt->fetch();
 
         return new Rencontre($row['idRencontre'], $row['jour'], $row['heure'], $row['adversaire'], $row['lieu']);

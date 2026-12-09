@@ -39,46 +39,110 @@ class Rencontres
     public static function ajouter(): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            RencontreDAO::insert($_POST['jour'], isset($_POST['heure']) ? $_POST['heure'] : null, $_POST['adversaire'], $_POST['lieu']);
-            echo 'Rencontre ajoutée';
+            RencontreDAO::insert(
+                $_POST['jour'],
+                !empty($_POST['heure']) ? $_POST['heure'] : null,
+                $_POST['adversaire'],
+                $_POST['lieu']
+            );
+
+            header('Location: index.php');
         } else {
-            Rencontres::afficherForm('Ajouter cette rencontre');
+            Rencontres::afficherForm('', 'Ajouter', []);
         }
     }
 
-    private static function afficherForm(string $texteBoutton): void
+    public static function modifier(): void
+    {
+        if (!isset($_GET['idRencontre'])) {
+            // Afficher une page d'erreur ou redirection ? -> Demander à Jo
+            exit();
+        }
+
+        $idRencontre = (int) $_GET['idRencontre'];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (empty($_POST['jour']) || empty($_POST['adversaire']) || empty($_POST['lieu'])) {
+                // Pareil ici
+                exit();
+            }
+
+            RencontreDAO::update(
+                $idRencontre,
+                $_POST['jour'],
+                !empty($_POST['heure']) ? $_POST['heure'] : null,
+                $_POST['adversaire'],
+                $_POST['lieu']
+            );
+
+            header('Location: index.php');
+
+            exit();
+        } else {
+            $rencontre = RencontreDAO::selectOne($idRencontre);
+
+            if (is_null($rencontre)) {
+                // Pareil ici
+                exit();
+            }
+
+            Rencontres::afficherForm('modifier.php?idRencontre=' . $idRencontre, 'Modifier la rencontre', [
+                'jour' => $rencontre->getJour(),
+                'heure' => $rencontre->getHeure(),
+                'adversaire' => $rencontre->getAdversaire(),
+                'lieu' => $rencontre->getLieu()
+            ]);
+
+            exit();
+        }
+    }
+
+    public static function supprimer(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        } else {
+            if (!isset($_GET['idRencontre'])) {
+            }
+
+            $idRencontre = $_GET['idRencontre'];
+            $rencontre = RencontreDAO::selectOne($idRencontre);
+        }
+    }
+
+    private static function afficherForm(string $action, string $label, array $valeurs): void
     {
     ?>
-        <form action="" method="post">
+        <form action="<?= $action ?>" method="POST">
             <div>
-                <label for="jour">Date du match <span class="obligatoire">*</span></label>
-                <input type="date" id="jour" name="jour" required>
+                <label for="jour">Date du match</label>
+                <input type="date" id="jour" name="jour" value="<?= $valeurs['jour'] ?>" required>
             </div>
 
             <div>
-                <label for="heure">Heure du coup d'envoi</label>
-                <input type="time" id="heure" name="heure">
+                <label for="heure">Heure du match</label>
+                <input type="time" id="heure" name="heure" value="<?= $valeurs['heure'] ?>">
             </div>
 
             <div>
-                <label for="adversaire">Équipe adverse <span class="obligatoire">*</span></label>
-                <input type="text" id="adversaire" name="adversaire" maxlength="255" required>
+                <label for="adversaire">Adversaire</label>
+                <input type="text" id="adversaire" name="adversaire" maxlength="255" value="<?= $valeurs['adversaire'] ?>" required>
             </div>
 
             <fieldset>
-                <legend>Lieu de la rencontre <span class="obligatoire">*</span></legend>
-                <label>
-                    <input type="radio" name="lieu" value="DOMICILE" required>
-                    À domicile
-                </label>
-                <label>
-                    <input type="radio" name="lieu" value="EXTERIEUR">
-                    À l'extérieur
-                </label>
+                <legend>Lieu de la rencontre</legend>
+                <div>
+                    <label for="domicile">À domicile</label>
+                    <input type="radio" id="domicile" name="lieu" value="DOMICILE" <?php echo (!isset($valeurs['lieu']) || $valeurs['lieu'] == 'DOMICILE') ? 'checked' : '' ?>>
+                </div>
+
+                <div>
+                    <label for="exterieur">À l'extérieur</label>
+                    <input type="radio" id="exterieur" name="lieu" value="EXTERIEUR" <?php echo $valeurs['lieu'] == 'EXTERIEUR' ? 'checked' : '' ?>>
+                </div>
             </fieldset>
 
             <div>
-                <input type="submit"><?= $texteBoutton ?></input>
+                <input type="submit" value="<?= $label ?>">
             </div>
         </form>
 <?php
