@@ -39,6 +39,11 @@ class Rencontres
     public static function ajouter(): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (empty($_POST['jour']) || empty($_POST['adversaire']) || empty($_POST['lieu'])) {
+                // Afficher une page d'erreur ou redirection ? -> Demander à Jo
+                exit();
+            }
+
             RencontreDAO::insert(
                 $_POST['jour'],
                 !empty($_POST['heure']) ? $_POST['heure'] : null,
@@ -47,8 +52,12 @@ class Rencontres
             );
 
             header('Location: index.php');
+
+            exit();
         } else {
-            Rencontres::afficherForm('', 'Ajouter', []);
+            Rencontres::afficherForm('index.php', 'Ajouter cette rencontre', []);
+
+            exit();
         }
     }
 
@@ -60,6 +69,13 @@ class Rencontres
         }
 
         $idRencontre = (int) $_GET['idRencontre'];
+
+        $rencontre = RencontreDAO::selectOne($idRencontre);
+
+        if (is_null($rencontre)) {
+            // Pareil ici
+            exit();
+        }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (empty($_POST['jour']) || empty($_POST['adversaire']) || empty($_POST['lieu'])) {
@@ -79,13 +95,6 @@ class Rencontres
 
             exit();
         } else {
-            $rencontre = RencontreDAO::selectOne($idRencontre);
-
-            if (is_null($rencontre)) {
-                // Pareil ici
-                exit();
-            }
-
             Rencontres::afficherForm('modifier.php?idRencontre=' . $idRencontre, 'Modifier la rencontre', [
                 'jour' => $rencontre->getJour(),
                 'heure' => $rencontre->getHeure(),
@@ -99,13 +108,30 @@ class Rencontres
 
     public static function supprimer(): void
     {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        } else {
-            if (!isset($_GET['idRencontre'])) {
-            }
+        if (!isset($_GET['idRencontre'])) {
+            // Afficher une page d'erreur ou redirection ? -> Demander à Jo
+            exit();
+        }
 
-            $idRencontre = $_GET['idRencontre'];
-            $rencontre = RencontreDAO::selectOne($idRencontre);
+        $idRencontre = (int) $_GET['idRencontre'];
+
+        $rencontre = RencontreDAO::selectOne($idRencontre);
+
+        if (is_null($rencontre)) {
+            // Pareil ici
+            exit();
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            RencontreDAO::delete($idRencontre);
+
+            header('Location: index.php');
+
+            exit();
+        } else {
+            // A FAIRE
+
+            exit();
         }
     }
 
