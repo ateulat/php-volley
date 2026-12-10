@@ -33,7 +33,7 @@ class Rencontres
                 ?>
             </tbody>
         </table>
-    <?php
+        <?php
     }
 
     public static function ajouter(): void
@@ -123,21 +123,27 @@ class Rencontres
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            RencontreDAO::delete($idRencontre);
+            RencontreDAO::delete(
+                $idRencontre
+            );
 
             header('Location: index.php');
 
             exit();
         } else {
-            // A FAIRE
-
+        ?>
+            <p>Etes-vous sûr de vouloir supprimer la rencontre du <?= $rencontre->getJour() ?> à <?= $rencontre->getHeure() ?>, contre <?= $rencontre->getAdversaire() ?> ?</p>
+            <form action="supprimer.php?idRencontre=<?= $idRencontre ?>" method="POST">
+                <input type="submit" value="Confirmer">
+            </form>
+        <?php
             exit();
         }
     }
 
     private static function afficherForm(string $action, string $label, array $valeurs): void
     {
-    ?>
+        ?>
         <form action="<?= $action ?>" method="POST">
             <div>
                 <label for="jour">Date du match</label>
