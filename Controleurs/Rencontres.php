@@ -16,23 +16,27 @@ class Rencontres
                     <th>Heure</th>
                     <th>Adversaire</th>
                     <th>Lieu</th>
+                    <th>Options</th>
                 </tr>
             </thead>
             <tbody>
                 <?php
                 $rencontres = RencontreDAO::selectAll();
 
-                foreach ($rencontres as $index => $rencontre) {
+                foreach ($rencontres as $rencontre) {
                     echo '<tr>';
                     echo '<td>' . $rencontre->getJour() . '</td>';
                     echo '<td>' . $rencontre->getHeure() . '</td>';
                     echo '<td>' . $rencontre->getAdversaire() . '</td>';
                     echo '<td>' . $rencontre->getLieu() . '</td>';
+                    echo '<td><a href="modifier.php?idRencontre=' . $rencontre->getIdRencontre() . '">Modifier</a> | <a href="supprimer.php?idRencontre=' . $rencontre->getIdRencontre() . '">Supprimer</a></td>';
                     echo '</tr>';
                 }
                 ?>
             </tbody>
         </table>
+
+        <a href="ajouter.php">Ajouter une rencontre</a>
         <?php
     }
 
@@ -55,7 +59,7 @@ class Rencontres
 
             exit();
         } else {
-            Rencontres::afficherForm('index.php', 'Ajouter cette rencontre', []);
+            Rencontres::afficherForm('ajouter.php', 'Ajouter cette rencontre', []);
 
             exit();
         }
@@ -136,6 +140,7 @@ class Rencontres
             <form action="supprimer.php?idRencontre=<?= $idRencontre ?>" method="POST">
                 <input type="submit" value="Confirmer">
             </form>
+            <a href="index.php">Annuler et revenir à l'index</a>
         <?php
             exit();
         }
@@ -174,6 +179,7 @@ class Rencontres
             </fieldset>
 
             <div>
+                <input type="reset" value="Réinitialiser">
                 <input type="submit" value="<?= $label ?>">
             </div>
         </form>
