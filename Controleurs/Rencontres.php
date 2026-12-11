@@ -4,6 +4,8 @@ namespace Controleurs;
 
 use Modeles\Rencontre\RencontreDAO;
 
+use DateTime;
+
 class Rencontres
 {
     public static function index(): void
@@ -47,7 +49,15 @@ class Rencontres
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (empty($_POST['date']) || empty($_POST['adversaire']) || empty($_POST['adresse']) || empty($_POST['lieu'])) {
-                // Afficher une page d'erreur ou redirection ? -> Demander à Jo
+                echo 'La date de la rencontre, le nom de l\'adversaire, l\'adresse de la rencontre et le lieu doivent être renseignés.';
+                exit();
+            }
+
+            $date = new DateTime($_POST['date']);
+            $now = new DateTime();
+
+            if ($date < $now) {
+                echo "Vous ne pouvez pas ajouter une rencontre passée.";
                 exit();
             }
 
@@ -72,6 +82,7 @@ class Rencontres
     {
         if (!isset($_GET['idRencontre'])) {
             // Afficher une page d'erreur ou redirection ? -> Demander à Jo
+            echo 'Rencontre introuvable.';
             exit();
         }
 
@@ -81,12 +92,21 @@ class Rencontres
 
         if (is_null($rencontre)) {
             // Pareil ici
+            echo 'Rencontre introuvable.';
             exit();
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (empty($_POST['date']) || empty($_POST['adversaire']) || empty($_POST['adresse']) || empty($_POST['lieu'])) {
-                // Pareil ici
+                echo 'La date de la rencontre, le nom de l\'adversaire, l\'adresse de la rencontre et le lieu doivent être renseignés.';
+                exit();
+            }
+
+            $date = new DateTime($_POST['date']);
+            $now = new DateTime();
+
+            if ($date < $now) {
+                echo 'La nouvelle date ne peut pas être antérieur à l\'ancienne.';
                 exit();
             }
 
@@ -119,6 +139,7 @@ class Rencontres
     {
         if (!isset($_GET['idRencontre'])) {
             // Afficher une page d'erreur ou redirection ? -> Demander à Jo
+            echo 'Rencontre introuvable.';
             exit();
         }
 
@@ -128,13 +149,12 @@ class Rencontres
 
         if (is_null($rencontre)) {
             // Pareil ici
+            echo 'Rencontre introuvable.';
             exit();
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            RencontreDAO::delete(
-                $idRencontre
-            );
+            RencontreDAO::delete($idRencontre);
 
             header('Location: index.php');
 
