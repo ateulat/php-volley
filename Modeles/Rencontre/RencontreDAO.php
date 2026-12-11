@@ -5,17 +5,15 @@ namespace Modeles\Rencontre;
 use Modeles\Rencontre\Rencontre;
 use Modeles\Util;
 
-use PDO;
-
 class RencontreDAO
 {
-    public static function insert(string $jour, ?string $heure, string $adversaire, string $lieu): int
+    public static function insert(string $dateRencontre, string $adversaire, string $adresse, string $lieu): int
     {
-        $stmt = Util::getPdo()->prepare('CALL AJOUTER_RENCONTRE(:jour, :heure, :adversaire, :lieu)');
+        $stmt = Util::getPdo()->prepare('CALL AJOUTER_RENCONTRE(:dateRencontre, :adversaire, :adresse, :lieu)');
 
-        $stmt->bindValue(':jour', $jour);
-        $stmt->bindValue(':heure', $heure, $heure === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(':dateRencontre', $dateRencontre);
         $stmt->bindValue(':adversaire', $adversaire);
+        $stmt->bindValue(':adresse', $adresse);
         $stmt->bindValue(':lieu', $lieu);
 
         $stmt->execute();
@@ -25,15 +23,16 @@ class RencontreDAO
         return $id;
     }
 
-    public static function update(int $idRencontre, string $jour, ?string $heure, string $adversaire, string $lieu): void
+    public static function update(int $idRencontre, string $dateRencontre, string $adversaire, string $adresse, string $lieu, ?string $resultat): void
     {
-        $stmt = Util::getPdo()->prepare('CALL MODIFIER_RENCONTRE(:idRencontre, :jour, :heure, :adversaire, :lieu)');
+        $stmt = Util::getPdo()->prepare('CALL MODIFIER_RENCONTRE(:idRencontre, :dateRencontre, :adversaire, :adresse, :lieu, :resultat)');
 
         $stmt->bindValue(':idRencontre', $idRencontre);
-        $stmt->bindValue(':jour', $jour);
-        $stmt->bindValue(':heure', $heure, $heure === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(':dateRencontre', $dateRencontre);
         $stmt->bindValue(':adversaire', $adversaire);
+        $stmt->bindValue(':adresse', $adresse);
         $stmt->bindValue(':lieu', $lieu);
+        $stmt->bindValue(':resultat', $resultat);
 
         $stmt->execute();
     }
@@ -55,7 +54,7 @@ class RencontreDAO
 
         $tab = [];
         while ($row = $stmt->fetch()) {
-            array_push($tab, new Rencontre($row['idRencontre'], $row['jour'], $row['heure'], $row['adversaire'], $row['lieu']));
+            array_push($tab, new Rencontre($row['idRencontre'], $row['dateRencontre'], $row['adversaire'], $row['adresse'], $row['lieu'], $row['resultat']));
         }
 
         return $tab;
@@ -75,7 +74,7 @@ class RencontreDAO
 
         $row = $stmt->fetch();
 
-        return new Rencontre($row['idRencontre'], $row['jour'], $row['heure'], $row['adversaire'], $row['lieu']);
+        return new Rencontre($row['idRencontre'], $row['dateRencontre'], $row['adversaire'], $row['adresse'], $row['lieu'], $row['resultat']);
     }
 
     public static function selectMany(array $filtres): array
@@ -94,7 +93,7 @@ class RencontreDAO
 
         $tab = [];
         while ($row = $stmt->fetch()) {
-            array_push($tab, new Rencontre($row['idRencontre'], $row['jour'], $row['heure'], $row['adversaire'], $row['lieu']));
+            array_push($tab, new Rencontre($row['idRencontre'], $row['dateRencontre'], $row['adversaire'], $row['adresse'], $row['lieu'], $row['resultat']));
         }
 
         return $tab;

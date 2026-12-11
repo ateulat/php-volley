@@ -5,18 +5,20 @@ namespace Modeles\Rencontre;
 class Rencontre
 {
     private ?int $idRencontre;
-    private string $jour;
-    private ?string $heure;
+    private string $dateRencontre;
     private string $adversaire;
+    private string $adresse;
     private string $lieu;
+    private ?string $resultat;
 
-    public function __construct(?int $idRencontre, string $jour, ?string $heure, string $adversaire, string $lieu)
+    public function __construct(?int $idRencontre, string $dateRencontre, string $adversaire, string $adresse, string $lieu, ?string $resultat)
     {
         $this->idRencontre = $idRencontre;
-        $this->jour = $jour;
-        $this->heure = $heure;
+        $this->dateRencontre = $dateRencontre;
         $this->adversaire = $adversaire;
+        $this->adresse = $adresse;
         $this->lieu = $lieu;
+        $this->resultat = $resultat;
     }
 
     public function getIdRencontre(): ?int
@@ -24,14 +26,9 @@ class Rencontre
         return $this->idRencontre;
     }
 
-    public function getJour(): string
+    public function getDateRencontre(): string
     {
-        return $this->jour;
-    }
-
-    public function getHeure(): ?string
-    {
-        return $this->heure;
+        return $this->dateRencontre;
     }
 
     public function getAdversaire(): string
@@ -39,8 +36,18 @@ class Rencontre
         return $this->adversaire;
     }
 
+    public function getAdresse(): string
+    {
+        return $this->adresse;
+    }
+
     public function getLieu(): string
     {
         return $this->lieu;
+    }
+
+    public function getResultat(): ?string
+    {
+        return $this->resultat;
     }
 }

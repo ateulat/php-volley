@@ -12,10 +12,11 @@ class Rencontres
         <table border="1">
             <thead>
                 <tr>
-                    <th>Jour</th>
-                    <th>Heure</th>
+                    <th>Date</th>
                     <th>Adversaire</th>
+                    <th>Adresse</th>
                     <th>Lieu</th>
+                    <th>Résultat</th>
                     <th>Options</th>
                 </tr>
             </thead>
@@ -25,10 +26,11 @@ class Rencontres
 
                 foreach ($rencontres as $rencontre) {
                     echo '<tr>';
-                    echo '<td>' . $rencontre->getJour() . '</td>';
-                    echo '<td>' . $rencontre->getHeure() . '</td>';
+                    echo '<td>' . $rencontre->getDateRencontre() . '</td>';
                     echo '<td>' . $rencontre->getAdversaire() . '</td>';
+                    echo '<td>' . $rencontre->getAdresse() . '</td>';
                     echo '<td>' . $rencontre->getLieu() . '</td>';
+                    echo '<td>' . $rencontre->getResultat() . '</td>';
                     echo '<td><a href="modifier.php?idRencontre=' . $rencontre->getIdRencontre() . '">Modifier</a> | <a href="supprimer.php?idRencontre=' . $rencontre->getIdRencontre() . '">Supprimer</a></td>';
                     echo '</tr>';
                 }
@@ -44,15 +46,15 @@ class Rencontres
     public static function ajouter(): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (empty($_POST['jour']) || empty($_POST['adversaire']) || empty($_POST['lieu'])) {
+            if (empty($_POST['date']) || empty($_POST['adversaire']) || empty($_POST['adresse']) || empty($_POST['lieu'])) {
                 // Afficher une page d'erreur ou redirection ? -> Demander à Jo
                 exit();
             }
 
             RencontreDAO::insert(
-                $_POST['jour'],
-                !empty($_POST['heure']) ? $_POST['heure'] : null,
+                $_POST['date'],
                 $_POST['adversaire'],
+                $_POST['adresse'],
                 $_POST['lieu']
             );
 
@@ -83,17 +85,18 @@ class Rencontres
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (empty($_POST['jour']) || empty($_POST['adversaire']) || empty($_POST['lieu'])) {
+            if (empty($_POST['date']) || empty($_POST['adversaire']) || empty($_POST['adresse']) || empty($_POST['lieu'])) {
                 // Pareil ici
                 exit();
             }
 
             RencontreDAO::update(
                 $idRencontre,
-                $_POST['jour'],
-                !empty($_POST['heure']) ? $_POST['heure'] : null,
+                $_POST['date'],
                 $_POST['adversaire'],
-                $_POST['lieu']
+                $_POST['adresse'],
+                $_POST['lieu'],
+                $_POST['resultat']
             );
 
             header('Location: index.php');
@@ -101,10 +104,11 @@ class Rencontres
             exit();
         } else {
             Rencontres::afficherForm('modifier.php?idRencontre=' . $idRencontre, 'Modifier la rencontre', [
-                'jour' => $rencontre->getJour(),
-                'heure' => $rencontre->getHeure(),
+                'date' => $rencontre->getDateRencontre(),
                 'adversaire' => $rencontre->getAdversaire(),
-                'lieu' => $rencontre->getLieu()
+                'adresse' => $rencontre->getAdresse(),
+                'lieu' => $rencontre->getLieu(),
+                'resultat' => $rencontre->getResultat()
             ]);
 
             exit();
@@ -137,7 +141,7 @@ class Rencontres
             exit();
         } else {
         ?>
-            <p>Etes-vous sûr de vouloir supprimer la rencontre du <?= $rencontre->getJour() ?> à <?= $rencontre->getHeure() ?>, contre <?= $rencontre->getAdversaire() ?> ?</p>
+            <p>Etes-vous sûr de vouloir supprimer la rencontre du <?= $rencontre->getDateRencontre() ?>, contre <?= $rencontre->getAdversaire() ?> ?</p>
             <form action="supprimer.php?idRencontre=<?= $idRencontre ?>" method="POST">
                 <input type="submit" value="Confirmer">
             </form>
@@ -152,32 +156,49 @@ class Rencontres
         ?>
         <form action="<?= $action ?>" method="POST">
             <div>
-                <label for="jour">Date du match</label>
-                <input type="date" id="jour" name="jour" value="<?= $valeurs['jour'] ?>" required>
-            </div>
-
-            <div>
-                <label for="heure">Heure du match</label>
-                <input type="time" id="heure" name="heure" value="<?= $valeurs['heure'] ?>">
+                <label for="date">Date du match</label>
+                <input type="datetime-local" id="date" name="date" value="<?= $valeurs['date'] ?? '' ?>" required>
             </div>
 
             <div>
                 <label for="adversaire">Adversaire</label>
-                <input type="text" id="adversaire" name="adversaire" maxlength="255" value="<?= $valeurs['adversaire'] ?>" required>
+                <input type="text" id="adversaire" name="adversaire" maxlength="255" value="<?= $valeurs['adversaire'] ?? '' ?>" required>
+            </div>
+
+            <div>
+                <label for="adresse">Adresse</label>
+                <input type="text" id="adresse" name="adresse" maxlength="255" value="<?= $valeurs['adresse'] ?? '' ?>" required>
             </div>
 
             <fieldset>
                 <legend>Lieu de la rencontre</legend>
                 <div>
                     <label for="domicile">À domicile</label>
-                    <input type="radio" id="domicile" name="lieu" value="DOMICILE" <?php echo (!isset($valeurs['lieu']) || $valeurs['lieu'] == 'DOMICILE') ? 'checked' : '' ?>>
+                    <input type="radio" id="domicile" name="lieu" value="DOMICILE" <?= (!isset($valeurs['lieu']) || $valeurs['lieu'] == 'DOMICILE') ? 'checked' : '' ?>>
                 </div>
 
                 <div>
                     <label for="exterieur">À l'extérieur</label>
-                    <input type="radio" id="exterieur" name="lieu" value="EXTERIEUR" <?php echo $valeurs['lieu'] == 'EXTERIEUR' ? 'checked' : '' ?>>
+                    <input type="radio" id="exterieur" name="lieu" value="EXTERIEUR" <?= isset($valeurs['lieu']) && $valeurs['lieu'] == 'EXTERIEUR' ? 'checked' : '' ?>>
                 </div>
             </fieldset>
+
+            <?php
+            if (isset($valeurs['date'])) {
+                echo '<fieldset>
+    <legend>Résultat</legend>
+    <div>
+        <label for="gagne">Gagné</label>
+        <input type="radio" id="gagne" name="resultat" value="GAGNE" ' . ($valeurs['resultat'] == 'GAGNE' ? 'checked' : '') . '>
+    </div>
+
+    <div>
+        <label for="perdu">Perdu</label>
+        <input type="radio" id="perdu" name="resultat" value="PERDU" ' . ($valeurs['resultat'] == 'PERDU' ? 'checked' : '') . '>
+    </div>
+</fieldset>';
+            }
+            ?>
 
             <div>
                 <input type="reset" value="Réinitialiser">
