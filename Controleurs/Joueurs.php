@@ -5,6 +5,16 @@ use Modeles\Joueurs\JoueurDAO;
 
 class Joueurs
 {
+    public static function toUpper($string)
+    {
+        return mb_convert_case(trim($string), MB_CASE_UPPER, 'UTF-8');
+    }
+
+    public static function toTitle($string)
+    {
+        return mb_convert_case(trim($string), MB_CASE_TITLE, 'UTF-8');
+    }
+
     public static function index()
     {
         ?>
@@ -42,8 +52,14 @@ class Joueurs
                 }
                 ?>
             </tbody>
-        </table>
+        </table><br>
+
+        <form action="ajouter.php">
+            <input type="submit" value="Ajouter un joueur">
+        </form>
+        <p><a href="../accueil.html">Retour à l'accueil</a></p>
         <?php
+
     }
 
     public static function ajout()
@@ -51,21 +67,14 @@ class Joueurs
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $licence = $_POST['licence'];
-            $nom = strtoupper($_POST['nom']);
-            $prenom = $_POST['prenom'];
+            $nom = Joueurs::toUpper($_POST['nom']);
+            $prenom = Joueurs::toUpper($_POST['prenom']);
             $numeroMaillot = $_POST['numeroMaillot'];
             $naissance = $_POST['naissance'];
             $taille = !empty($_POST['taille']) ? (int) $_POST['taille'] : null;
             $poids = !empty($_POST['poids']) ? (int) $_POST['poids'] : null;
-            $profil = isset($_POST['profil']) ? strtoupper($_POST['profil']) : null;
+            $profil = isset($_POST['profil']) ? Joueurs::toUpper($_POST['profil']) : null;
 
-            if (
-                empty($licence) || empty($nom) || empty($prenom) || empty($numeroMaillot) ||
-                empty($naissance) || !isset($profil)
-            ) {
-                echo 'Veuillez remplir tous les champs nécessaires !';
-                exit;
-            }
             JoueurDAO::insert(
                 $licence,
                 $nom,
@@ -118,21 +127,14 @@ class Joueurs
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-            $nom = strtoupper($_POST['nom']);
-            $prenom = $_POST['prenom'];
+            $nom = Joueurs::toUpper($_POST['nom']);
+            $prenom = Joueurs::toTitle($_POST['prenom']);
             $numeroMaillot = (int) $_POST['numeroMaillot'];
             $naissance = $_POST['naissance'];
             $taille = !empty($_POST['taille']) ? (int) $_POST['taille'] : null;
             $poids = !empty($_POST['poids']) ? (int) $_POST['poids'] : null;
-            $profil = isset($_POST['profil']) ? strtoupper($_POST['profil']) : null;
+            $profil = isset($_POST['profil']) ? Joueurs::toUpper($_POST['profil']) : null;
 
-            if (
-                empty($licence) || empty($nom) || empty($prenom) || empty($numeroMaillot) ||
-                empty($naissance) || !isset($profil)
-            ) {
-                echo 'Veuillez remplir tous les champs nécessaires !';
-                exit;
-            }
             JoueurDAO::update(
                 $licence,
                 $nom,
@@ -145,9 +147,18 @@ class Joueurs
             );
             header('Location: index.php');
         } else {
-            Joueurs::afficherForm('modifier.php?id=' . $licence, 'Modifier', $ancienNom->getLicence(), $ancienNom->getNom(),
-            $ancienNom->getPrenom(), $ancienNom->getNumMaillot(), $ancienNom->getNaissance(),
-            $ancienNom->getTaille(), $ancienNom->getPoids(), $ancienNom->getProfil());
+            Joueurs::afficherForm(
+                'modifier.php?id=' . $licence,
+                'Modifier',
+                $ancienNom->getLicence(),
+                $ancienNom->getNom(),
+                $ancienNom->getPrenom(),
+                $ancienNom->getNumMaillot(),
+                $ancienNom->getNaissance(),
+                $ancienNom->getTaille(),
+                $ancienNom->getPoids(),
+                $ancienNom->getProfil()
+            );
         }
 
     }
@@ -162,28 +173,28 @@ class Joueurs
         ?string $naissance = null,
         ?int $taille = null,
         ?int $poids = null,
-        ?string $profil = 'ACTIF'
+        ?string $profil = 'ACTIF',
     ) { ?>
-        <form action="<?php echo $redirection?>" method="post">
+        <form action="<?php echo $redirection ?>" method="post">
             <div>
                 <label for="licence">Numéro de licence</label>
-                <input type="text" name="licence" id="licence" value="<?php echo $licence ?>" <?php echo isset($licence) ? 'disabled' : '' ?>>
+                <input type="text" name="licence" id="licence" value="<?php echo $licence ?>" <?php echo isset($licence) ? 'disabled' : '' ?> required="true">
             </div><br>
             <div>
                 <label for="nom">Nom</label>
-                <input type="text" name="nom" id="nom" value="<?php echo $nom ?>">
+                <input type="text" name="nom" id="nom" value="<?php echo $nom ?>" required="true">
             </div><br>
             <div>
                 <label for="prenom">Prénom</label>
-                <input type="text" name="prenom" id="prenom" value="<?php echo $prenom ?>">
+                <input type="text" name="prenom" id="prenom" value="<?php echo $prenom ?>" required="true">
             </div><br>
             <div>
                 <label for="numeroMaillot">Numéro de maillot</label>
-                <input type="text" name="numeroMaillot" id="numeroMaillot" value="<?php echo $numeroMaillot ?>">
+                <input type="text" name="numeroMaillot" id="numeroMaillot" value="<?php echo $numeroMaillot ?>" required="true">
             </div><br>
             <div>
                 <label for="naissance">Date de naissance</label>
-                <input type="date" name="naissance" id="naissance" value="<?php echo $naissance ?>">
+                <input type="date" name="naissance" id="naissance" value="<?php echo $naissance ?>" required="true">
             </div><br>
             <div>
                 <label for="taille">Taille <i>(optionel)</i></label>

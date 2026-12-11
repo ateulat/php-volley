@@ -7,7 +7,6 @@ use Controleurs\Joueurs;
 require_once('../../autoloader.php');
 
 Joueurs::index();
-echo '<br>';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -17,7 +16,5 @@ echo '<br>';
     <title>Index</title>
 </head>
 </html>
-    <form action="ajouter.php">
-        <input type="submit" value="Ajouter un joueur">
-    </form>
+
     

@@ -36,7 +36,8 @@ class Rencontres
             </tbody>
         </table>
 
-        <a href="ajouter.php">Ajouter une rencontre</a>
+        <p><a href="ajouter.php">Ajouter une rencontre</a></p>
+        <p><a href="../accueil.html">Retour à l'accueil</a></p>
         <?php
     }
 
