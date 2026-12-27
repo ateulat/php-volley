@@ -1,6 +1,9 @@
 <?php
-namespace Modeles\Joueurs;
-class Joueur {
+
+namespace Modeles\Joueur;
+
+class Joueur
+{
     private string $licence;
     private string $nom;
     private string $prenom;
@@ -10,8 +13,16 @@ class Joueur {
     private ?int $poids;
     private string $profil;
 
-    public function __construct(string $licence, string $nom, string $prenom, int $numeroMaillot, 
-    string $naissance, ?int $taille, ?int $poids, string $profil) {
+    public function __construct(
+        string $licence,
+        string $nom,
+        string $prenom,
+        int $numeroMaillot,
+        string $naissance,
+        ?int $taille,
+        ?int $poids,
+        string $profil
+    ) {
 
         $this->licence = $licence;
         $this->nom = $nom;
@@ -21,39 +32,45 @@ class Joueur {
         $this->taille = $taille;
         $this->poids = $poids;
         $this->profil = $profil;
-
     }
 
-    public function getLicence() {
+    public function getLicence()
+    {
         return $this->licence;
     }
 
-    public function getNom() {
+    public function getNom()
+    {
         return $this->nom;
     }
 
-    public function getPrenom() {
+    public function getPrenom()
+    {
         return $this->prenom;
     }
 
-    public function getNumMaillot() {
+    public function getNumMaillot()
+    {
         return $this->numeroMaillot;
     }
 
-    public function getNaissance() {
+    public function getNaissance()
+    {
         return $this->naissance;
     }
 
-    public function getTaille() {
+    public function getTaille()
+    {
         return $this->taille;
     }
 
-    public function getPoids() {
+    public function getPoids()
+    {
         return $this->poids;
     }
 
-    public function getProfil() {
+    public function getProfil()
+    {
         return $this->profil;
     }
 }
-?>

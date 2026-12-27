@@ -1,7 +1,8 @@
 <?php
+
 namespace Controleurs;
 
-use Modeles\Joueurs\JoueurDAO;
+use Modeles\Joueur\JoueurDAO;
 
 class Joueurs
 {
@@ -17,7 +18,7 @@ class Joueurs
 
     public static function index()
     {
-        ?>
+?>
         <table border="1">
             <thead>
                 <tr>
@@ -111,12 +112,12 @@ class Joueurs
 
             echo 'Voulez-vous vraiment supprimer le joueur ' . $joueur->getPrenom() . ' ' .
                 $joueur->getNom() . ' (' . $licence . ') ?';
-            ?>
+        ?>
             <form action="supprimer.php?id=<?php echo $licence ?>" method="post">
                 <input type="submit" name="confirmer" value="Oui, confirmer la suppression">
                 <input type="submit" name="annuler" value="Non, revenir à l'index">
             </form>
-            <?php
+        <?php
         }
     }
 
@@ -160,7 +161,6 @@ class Joueurs
                 $ancienNom->getProfil()
             );
         }
-
     }
 
     public static function afficherForm(
@@ -222,7 +222,7 @@ class Joueurs
                 <input type="submit" value="<?php echo $objectif ?>">
             </div>
         </form>
-        <?php
+<?php
 
     }
 }
