@@ -3,6 +3,7 @@
 namespace Controleurs;
 
 use Modeles\Rencontre\RencontreDAO;
+use Modeles\Participation\ParticipationDAO;
 
 use DateTime;
 
@@ -33,7 +34,7 @@ class Rencontres
                     echo '<td>' . $rencontre->getAdresse() . '</td>';
                     echo '<td>' . $rencontre->getLieu() . '</td>';
                     echo '<td>' . $rencontre->getResultat() . '</td>';
-                    echo '<td><a href="modifier.php?idRencontre=' . $rencontre->getIdRencontre() . '">Modifier</a> | <a href="supprimer.php?idRencontre=' . $rencontre->getIdRencontre() . '">Supprimer</a></td>';
+                    echo '<td><a href="voir.php?idRencontre=' . $rencontre->getIdRencontre() . '">Voir</a> | <a href="modifier.php?idRencontre=' . $rencontre->getIdRencontre() . '">Modifier</a> | <a href="supprimer.php?idRencontre=' . $rencontre->getIdRencontre() . '">Supprimer</a></td>';
                     echo '</tr>';
                 }
                 ?>
@@ -171,9 +172,110 @@ class Rencontres
         }
     }
 
+    public static function voir(): void
+    {
+        if (!isset($_GET['idRencontre'])) {
+            // Afficher une page d'erreur ou redirection ? -> Demander à Jo
+            echo 'Rencontre introuvable.';
+            exit();
+        }
+
+        $idRencontre = (int) $_GET['idRencontre'];
+
+        $rencontre = RencontreDAO::selectOne($idRencontre);
+
+        if (is_null($rencontre)) {
+            // Pareil ici
+            echo 'Rencontre introuvable.';
+            exit();
+        }
+
+        $participations = ParticipationDAO::selectAll();
+
+        ?>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Adversaire</th>
+                    <th>Adresse</th>
+                    <th>Lieu</th>
+                    <th>Résultat</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><?= $rencontre->getDateRencontre() ?></td>
+                    <td><?= $rencontre->getAdversaire() ?></td>
+                    <td><?= $rencontre->getAdresse() ?></td>
+                    <td><?= $rencontre->getLieu() ?></td>
+                    <td><?= $rencontre->getResultat() ?></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>Feuille de match</h2>
+
+        <h3>Titulaires</h3>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Joueur (Licence)</th>
+                    <th>Poste</th>
+                    <th>Evaluation</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                foreach ($participations as $participation) {
+                    if ($participation->getStatut() != 'TITULAIRE') {
+                        continue;
+                    }
+
+                    echo '<tr>';
+                    echo '<td>' . $participation->getLicence() . '</td>';
+                    echo '<td>' . $participation->getPoste() . '</td>';
+                    echo '<td>' . $participation->getEvaluation() . '</td>';
+                    echo '</tr>';
+                }
+                ?>
+            </tbody>
+        </table>
+
+        <h3>Remplaçants</h3>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Joueur (Licence)</th>
+                    <th>Poste</th>
+                    <th>Evaluation</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                foreach ($participations as $participation) {
+                    if ($participation->getStatut() != 'REMPLACANT') {
+                        continue;
+                    }
+
+                    echo '<tr>';
+                    echo '<td>' . $participation->getLicence() . '</td>';
+                    echo '<td>' . $participation->getPoste() . '</td>';
+                    echo '<td>' . $participation->getEvaluation() . '</td>';
+                    echo '</tr>';
+                }
+                ?>
+            </tbody>
+        </table>
+
+        <a href="../participations/ajouter.php?idRencontre=<?= $rencontre->getIdRencontre() ?>">Ajouter un joueur à la feuille</a>
+    <?php
+        exit();
+    }
+
     private static function afficherForm(string $action, string $label, array $valeurs): void
     {
-        ?>
+    ?>
         <form action="<?= $action ?>" method="POST">
             <div>
                 <label for="date">Date du match</label>

@@ -8,9 +8,9 @@ class Participation
     private int $idRencontre;
     private string $statut;
     private string $poste;
-    private float $evaluation;
+    private ?float $evaluation;
 
-    public function __construct(string $licence, int $idRencontre, string $statut, string $poste, float $evaluation)
+    public function __construct(string $licence, int $idRencontre, string $statut, string $poste, ?float $evaluation)
     {
         $this->licence = $licence;
         $this->idRencontre = $idRencontre;
@@ -39,7 +39,7 @@ class Participation
         return $this->poste;
     }
 
-    public function getEvaluation(): float
+    public function getEvaluation(): ?float
     {
         return $this->evaluation;
     }
