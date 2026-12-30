@@ -7,11 +7,40 @@ use Modeles\Util;
 
 class ParticipationDAO
 {
-    public static function insert() {}
+    public static function insert(string $licence, int $idRencontre, string $statut, string $poste): void
+    {
+        $stmt = Util::getPdo()->prepare('CALL AJOUTER_PARTICIPATION(:licence, :idRencontre, :statut, :poste)');
 
-    public static function update() {}
+        $stmt->bindValue(':licence', $licence);
+        $stmt->bindValue(':idRencontre', $idRencontre);
+        $stmt->bindValue(':statut', $statut);
+        $stmt->bindValue(':poste', $poste);
 
-    public static function delete() {}
+        $stmt->execute();
+    }
+
+    public static function update(string $licence, int $idRencontre, string $statut, string $poste, float $evaluation): void
+    {
+        $stmt = Util::getPdo()->prepare('CALL MODIFIER_PARTICIPATION(:licence, :idRencontre, :statut, :poste, :evaluation)');
+
+        $stmt->bindValue(':licence', $licence);
+        $stmt->bindValue(':idRencontre', $idRencontre);
+        $stmt->bindValue(':statut', $statut);
+        $stmt->bindValue(':poste', $poste);
+        $stmt->bindValue(':evaluation', $evaluation);
+
+        $stmt->execute();
+    }
+
+    public static function delete(string $licence, int $idRencontre): void
+    {
+        $stmt = Util::getPdo()->prepare('CALL SUPPRIMER_PARTICIPATION(:licence, :idRencontre)');
+
+        $stmt->bindValue(':licence', $licence);
+        $stmt->bindValue(':idRencontre', $idRencontre);
+
+        $stmt->execute();
+    }
 
     public static function selectAll(): array
     {
